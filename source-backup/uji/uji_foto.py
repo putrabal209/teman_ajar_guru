@@ -1,0 +1,42 @@
+# Uji gambar beranda. Pakai: python3 uji/uji_foto.py <foto.jpg/png> (server web/ di 8123)
+import sys, io
+from playwright.sync_api import sync_playwright
+from PIL import Image
+import os
+U=os.environ.get('TA_URL','http://localhost:8123/'); F=sys.argv[1]; N=[0,0]
+def cek(n,v): N[1]+=1; N[0]+=bool(v); print('OK  ' if v else 'GAGAL',n)
+Image.new('RGBA',(400,600),(0,0,0,0)).save('uji/tembus.png'); im=Image.open('uji/tembus.png'); im.paste((200,80,60,255),(100,100,300,600)); im.save('uji/tembus.png')
+with sync_playwright() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':1366,'height':860},accept_downloads=True); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)))
+    def tambah(path):
+        with g.expect_file_chooser() as fc: g.click('[data-f-tambah]')
+        fc.value.set_files(path); g.wait_for_timeout(1500)
+    g.goto(U+'#/pengaturan/beranda'); g.wait_for_selector('#pf-foto')
+    g.fill('[name=pengumuman]','belum disimpan'); tambah(F)
+    cek('foto terpasang',g.evaluate('TA.s.set.foto.length===1&&!!TA.s.set.fotoBeranda'))
+    cek('isian lain tidak hilang',g.input_value('[name=pengumuman]')=='belum disimpan')
+    cek('foto biasa memakai bingkai',g.evaluate("TA.s.set.foto[0].bentuk")=='bingkai')
+    print('ukuran tersimpan',g.evaluate("TA.db.semua('aset').then(a=>a.map(x=>[x.blob.type,x.blob.size]))"))
+    tambah('uji/tembus.png'); cek('PNG transparan dikenali utuh',g.evaluate("TA.s.set.foto[1].bentuk")=='utuh')
+    g.locator('.foto-pilih button').nth(1).click(); g.wait_for_timeout(300)
+    g.screenshot(path='uji/f_set.png')
+    g.click('[data-f-atur]'); g.locator('.dlg [name=s]').fill('130'); g.locator('.dlg [name=y]').fill('10'); g.screenshot(path='uji/f_atur.png'); g.click('.dlg .btn.utama'); g.wait_for_timeout(300)
+    cek('atur tersimpan',g.evaluate("TA.s.set.foto[0].s==130&&TA.s.set.foto[0].y==10"))
+    g.click('[data-batal]'); g.goto(U+'#/beranda'); g.reload(); g.wait_for_selector('.hero .foto img'); g.wait_for_timeout(600)
+    cek('foto tampil di beranda setelah muat ulang',g.evaluate("document.querySelector('.hero .foto img').naturalWidth>0"))
+    g.screenshot(path='uji/f_desk.png')
+    g.set_viewport_size({'width':390,'height':800}); g.wait_for_timeout(300); g.screenshot(path='uji/f_hp.png')
+    cek('HP tanpa geser samping',g.evaluate("document.documentElement.scrollWidth<=390"))
+    g.set_viewport_size({'width':1366,'height':860})
+    with g.expect_download() as d: g.evaluate("TA.cad.unduh()")
+    d.value.save_as('uji/cad_foto.zip')
+    g.goto(U+'#/pengaturan/data'); g.click('#dr'); g.locator('.dlg .btn').last.click(); g.wait_for_timeout(2500)
+    cek('pengaturan bawaan: foto tetap ada, beranda kembali ilustrasi',g.evaluate("TA.s.set.foto.length===2&&!TA.s.set.fotoBeranda"))
+    c2=b.new_context(); h=c2.new_page(); h.goto(U+'#/pengaturan/data'); h.wait_for_selector('#dp')
+    with h.expect_file_chooser() as fc: h.click('#dp')
+    fc.value.set_files('uji/cad_foto.zip'); h.wait_for_selector('[name=cr]'); h.check('[name=cr][value=ganti]'); h.locator('.dlg .btn.utama').click(); h.wait_for_timeout(600); h.locator('.dlg[open] footer .btn').last.click(); h.wait_for_timeout(3000)
+    h.goto(U+'#/beranda'); h.wait_for_timeout(800)
+    cek('foto ikut pulih dari cadangan',h.locator('.hero .foto img').count()==1 and h.evaluate("document.querySelector('.hero .foto img').naturalWidth>0"))
+    g.goto(U+'#/pengaturan/beranda'); g.locator('.foto-pilih button').nth(2).click(); g.wait_for_timeout(300); g.click('[data-f-hapus]'); g.locator('.dlg[open] footer .btn').last.click(); g.wait_for_timeout(500)
+    cek('hapus foto membuang asetnya',g.evaluate("TA.db.semua('aset').then(a=>a.length===1&&TA.s.set.foto.length===1)"))
+    cek('tanpa galat JavaScript',not E); print(E[:3]); print(N[0],'/',N[1])

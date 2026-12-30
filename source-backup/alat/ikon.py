@@ -1,0 +1,15 @@
+# Membuat js/ikon.js dari pustaka Lucide (lisensi ISC)
+import re,json,os
+D='npm/node_modules/lucide-static/icons/'
+N='''house:Rumah,layout-grid:Kisi,layout-dashboard:Dasbor,heart:Hati,star:Bintang,sticky-note:Catatan,notebook-pen:Jurnal,activity:Aktivitas,settings:Gerigi,link:Tautan,folder:Folder,folder-open:Folder terbuka,book-open:Buku terbuka,book:Buku,library:Perpustakaan,graduation-cap:Topi wisuda,school:Sekolah,users:Murid,user:Orang,user-cog:Kelola pengguna,user-check:Hadir,clipboard-check:Penilaian,clipboard-list:Daftar,calendar:Kalender,calendar-days:Jadwal,calendar-check:Agenda,clock:Jam,alarm-clock:Alarm,chart-column:Grafik batang,chart-pie:Grafik lingkaran,trending-up:Naik,file-text:Dokumen,file-spreadsheet:Lembar kerja,file-code:Berkas HTML,package:Paket,archive:Arsip,database:Data,cloud:Awan,download:Unduh,upload:Unggah,save:Simpan,printer:Cetak,search:Cari,bell:Lonceng,megaphone:Pengumuman,message-circle:Pesan,messages-square:Obrolan,mail:Surel,phone:Telepon,map-pin:Lokasi,globe:Situs web,camera:Kamera,thumbs-up:Suka,circle-play:Video,play:Putar,music:Musik,send:Kirim,image:Gambar,palette:Palet,paintbrush:Kuas,pencil:Pensil,trash-2:Hapus,plus:Tambah,x:Tutup,check:Centang,chevron-down:Panah bawah,chevron-right:Panah kanan,chevron-left:Panah kiri,arrow-up:Naik satu,arrow-down:Turun satu,arrow-left:Kembali,external-link:Buka luar,maximize:Layar penuh,refresh-cw:Muat ulang,menu:Menu,log-out:Keluar,log-in:Masuk,lock:Kunci,key-round:Anak kunci,shield-check:Perisai,flame:Api,trophy:Piala,medal:Medali,award:Penghargaan,crown:Mahkota,sparkles:Kilau,lightbulb:Ide,brain:Otak,flask-conical:Labu IPA,atom:Atom,microscope:Mikroskop,calculator:Kalkulator,languages:Bahasa,laptop:Laptop,monitor:Monitor,smartphone:Ponsel,code:Kode,cpu:Informatika,gamepad-2:Gim,dumbbell:Olahraga,volleyball:Bola,bike:Sepeda,timer:Stopwatch,compass:Kompas,map:Peta,flag:Bendera,target:Sasaran,scale:Timbangan,gavel:Tata tertib,wallet:Dompet,coins:Uang,receipt:Kuitansi,shopping-cart:Belanja,warehouse:Gudang,wrench:Perkakas,puzzle:Puzzle,blocks:Balok,layers:Lapisan,list-checks:Tugas,table:Tabel,presentation:Presentasi,mic:Mikrofon,video:Rekaman,headphones:Headphone,smile:Senyum,hand-heart:Peduli,leaf:Daun,sun:Matahari,moon:Bulan,cloud-sun:Cuaca,info:Informasi,circle-help:Bantuan,triangle-alert:Peringatan,circle-check:Berhasil,eye:Lihat,eye-off:Sembunyi,copy:Salin,grip-vertical:Pegangan,ellipsis-vertical:Lainnya,filter:Saring,rotate-ccw:Kembalikan,wifi-off:Luring,hard-drive:Penyimpanan,history:Riwayat,circle-user:Profil,pin:Pin'''
+out={}
+for p in N.replace('\n','').split(','):
+    n,l=p.split(':');f=D+n+'.svg'
+    if not os.path.exists(f):
+        alt={'circle-help':'circle-question-mark'}.get(n)
+        if not alt or not os.path.exists(D+alt+'.svg'): print('tidak ada',n);continue
+        f=D+alt+'.svg'
+    s=open(f).read();m=re.search(r'<svg[^>]*>(.*)</svg>',s,re.S).group(1)
+    out[n]=[l,re.sub(r'\s+',' ',m).strip()]
+open('web/js/ikon.js','w').write('/* Dibuat otomatis oleh alat/ikon.py. Ikon: Lucide, lisensi ISC. */\nTA.IKON='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
+print(len(out))
