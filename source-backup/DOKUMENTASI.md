@@ -57,3 +57,12 @@ HP Android dan iPhone sungguhan, Safari, Firefox, pemasangan PWA, situs Netlify 
 - Entri diterapkan bila `diubah` lebih baru daripada milik perangkat. Entri yang hilang dari katalog dihapus dari perangkat bila berasal dari katalog.
 - Penolakan iframe tidak dapat dideteksi pasti oleh peramban, jadi tombol tab baru selalu tampil untuk aplikasi URL. Situs yang diketahui menolak langsung diarahkan ke tab baru.
 - Cek koneksi hanya memastikan server menjawab. Halaman 404 tetap terbaca sebagai terhubung.
+
+## Katalog online (1.5.0)
+
+- `js/awan.js` (`TA.awan`) aktif bila `konfig.json` berisi `supabaseUrl` dan `supabaseKey`. Salinan konfigurasi disimpan di `localStorage['ta:konfig']` agar portal tahu modusnya saat offline.
+- Baris `applications` dipetakan ke tabel lokal `aplikasi` dengan kolom tambahan `awan` {versi, kat, jalur, sha, ikon}, `terpasang` (sha berkas yang ada di perangkat), `asalLokal`, dan `hilang` (sudah tidak ada di katalog; disembunyikan agar favorit kembali bila diaktifkan lagi). Versi IndexedDB tetap 1.
+- Penyelarasan: Realtime pada `catalog_state`, cek ringan tiap 2 menit dan saat tab dibuka kembali, serta saat kembali online.
+- `TA.bolehKelola(app)` menggantikan `TA.akun.admin()` untuk urusan aplikasi. Penjaga sebenarnya adalah RLS di `supabase/1-database.sql`.
+- Sesi administrator ada di sessionStorage dan berakhir saat tab ditutup.
+- Uji: `python3 uji/uji_awan.py` (perlu PostgreSQL, Node dengan paket `pg` dan `ws`, dan Playwright).

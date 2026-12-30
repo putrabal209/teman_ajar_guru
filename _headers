@@ -8,3 +8,5 @@
   Cache-Control: no-store
 /versi.json
   Cache-Control: no-store
+/konfig.json
+  Cache-Control: no-store

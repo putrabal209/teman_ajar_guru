@@ -1,41 +1,31 @@
-# Laporan Audit dan Perubahan Teman Ajar-Ku 1.4.0 (30 Desember 2026)
+# Laporan audit dan perubahan 1.5.0 (30 Desember 2026)
 
-## Struktur sebelum perubahan (1.3.0)
-- **Aplikasi:** HTML, CSS, JavaScript tanpa framework dan tanpa server. 14 modul di `js/`, service worker, manifest PWA.
-- **Database:** IndexedDB `teman-ajarku` versi 1, 11 tabel: pengaturan, preferensi, menu, aplikasi, berkas, aset, tautan, catatan, pengguna, favorit, aktivitas.
-- **Autentikasi:** login lokal opsional (hash PBKDF2), peran Administrator dan Guru. Mengunci tampilan di perangkat, bukan autentikasi server.
-- **Sudah ada:** kelola aplikasi, iframe atau tab baru, kategori, pencarian, favorit, riwayat, cadangan, enam bagian pengaturan, ekspor.
+## Hasil audit
+- Repositori `putrabal209/teman_ajar_guru` sama persis dengan sumber versi 1.4.0. Pengembangan dilanjutkan dari sumber itu, tidak dibuat ulang.
+- Aplikasi: HTML, CSS, dan JavaScript tanpa kerangka kerja; 15 modul di `js/`; navigasi lewat alamat `#/`.
+- Penyimpanan utama adalah **IndexedDB** `teman-ajarku` (11 tabel), bukan localStorage. localStorage hanya memuat tema, sesi, dan isian aplikasi tersemat.
+- Penyebab aplikasi tidak muncul di perangkat lain: daftar aplikasi hanya ada di IndexedDB tiap peramban.
 
-## Temuan dan perubahan
-| No | Temuan | Tindakan |
-|---|---|---|
-| 1 | Aplikasi online bercampur dengan aplikasi terpasang | Menu Pusat Aplikasi (`js/pusat.js`) |
-| 2 | Tidak ada status aplikasi | Status Aktif, Pemeliharaan, Segera hadir, Nonaktif, dan cek koneksi |
-| 3 | Situs yang menolak iframe tampil kosong tanpa penjelasan | Tombol tab baru selalu tampil; situs yang dikenal menolak langsung ke tab baru |
-| 4 | Katalog hanya ada di satu perangkat dan tidak dijaga server | `pusat.json` di repositori; hanya pemilik akses GitHub yang dapat mengubah |
-| 5 | Guru dapat membuka aplikasi tersembunyi lewat alamatnya | Ditutup, dan fungsi kelola memeriksa peran |
-| 6 | Belum ada pengaturan Vercel | `vercel.json` |
-| 7 | Alamat aplikasi yang sama bisa ditambahkan dua kali | Ditolak dengan pesan |
+## Fitur lama yang dilindungi
+Beranda, statistik dan grafik, katalog aplikasi, unggah HTML/ZIP, paket aplikasi, Pusat Aplikasi, `pusat.json`, favorit, riwayat, catatan dan agenda, kontak dan tautan, menu dan ikon, 6 tema, identitas, foto beranda, login lokal dan peran, ekspor PDF/DOCX/XLSX/CSV/JSON, cadangan dan pemulihan, PWA offline, pembaruan dengan persetujuan.
 
-Tabel lama tidak diubah. Data dari 1.3.0 terbaca langsung. Ilustrasi guru dan bola sebelumnya diganti gambar kiriman pemilik.
+## Rancangan
+- Supabase menjadi sumber utama katalog. Tabel lokal `aplikasi` dan `berkas` menjadi salinan offline. Versi database lokal tidak berubah.
+- Tabel: `applications`, `categories`, `admins`, `catalog_state` (penanda versi), `catalog_log` (riwayat). Kolom di luar permintaan: `entry_file`, `sha256`, `size_bytes`, `keep_data`.
+- Berkas HTML/ZIP disimpan sebagai ZIP di wadah tertutup, diperiksa sidiknya (SHA-256), lalu dijalankan dari perangkat. Supabase tidak menyajikan HTML sebagai halaman, jadi cara ini diperlukan sekaligus membuatnya bisa offline.
+- Perubahan dianggap tersimpan hanya setelah server menjawab. Dua admin yang mengubah aplikasi sama tidak saling menimpa.
 
-## Hasil uji nyata (Chromium, otomatis)
-| Uji | Hasil |
-|---|---|
-| Fitur lama, alamat akar | 112 dari 112 lolos |
-| Fitur lama, subfolder seperti GitHub Pages | 112 dari 112 lolos |
-| Gambar beranda | 11 dari 11 lolos |
-| Pusat Aplikasi, katalog, hak akses, pembaruan dari 1.3.0 | 39 dari 39 lolos |
-| Pembaruan dengan migrasi basis data | Lolos |
-| Kontras teks enam tema | Paling rendah 4,9 |
+## Keputusan yang perlu diketahui
+- Aplikasi berstatus **Pemeliharaan** dan **Segera hadir** tetap terlihat guru dengan label, seperti sebelumnya. Hanya **Nonaktif** yang disembunyikan server.
+- Bila katalog online aktif, tombol tambah aplikasi hanya muncul bagi administrator katalog. Aplikasi yang sudah ada di perangkat guru tetap ada dan bisa ia kelola sendiri.
+- `pusat.json` tidak dipakai lagi bila Supabase aktif, tetapi dapat diimpor.
 
-Situs tujuan pada uji Pusat Aplikasi adalah situs tiruan, bukan situs sungguhan.
+## Berkas yang berubah
+Baru: `js/awan.js`, `vendor/supabase.js`, `konfig.json`, `bangun-vercel.mjs`, folder `supabase/`. Diubah: `aplikasi.js`, `pusat.js`, `data.js`, `app.js`, `aset.js`, `beranda.js`, `pengaturan.js`, `inti.js` (nomor versi), `app.css` (tambahan di akhir), `index.html`, `sw.js`, `vercel.json`, `_headers`, `versi.json`.
+
+## Pengujian (Chromium)
+- Katalog online: 59 dari 59 (`uji_awan.py`), termasuk 15 butir pengujian wajib, percobaan menulis langsung ke server sebagai pengunjung dan akun guru, migrasi dari 1.4.0, server mati, dan offline.
+- Fitur lama: 112 dari 112 (`uji.py`), Pusat Aplikasi 39 dari 39 (`uji_pusat.py`), foto beranda 11 dari 11 (`uji_foto.py`), dan pembaruan versi berikutnya (`uji2.py`).
 
 ## Belum diuji
-GitHub Pages, Vercel, dan Netlify sungguhan; HP Android/iPhone; Safari; Firefox; pemasangan PWA; hasil ekspor di MS Word/Excel; setiap tombol di dalam 11 aplikasi lama.
-
-## Batas yang tersisa
-- Login, catatan, favorit, dan riwayat tetap per perangkat. Akun yang berlaku di semua perangkat memerlukan backend.
-- Administrator di sebuah perangkat dapat mengubah daftar di perangkat itu saja. Selama login nonaktif, siapa pun yang membuka aplikasi dianggap administrator di perangkatnya.
-- Cek koneksi hanya memastikan server menjawab, bukan bahwa aplikasinya berjalan benar.
-- Situs di akun GitHub Pages yang sama berbagi penyimpanan peramban.
+Layanan Supabase asli (Auth, Storage, Realtime ditiru; tabel, pemicu, dan RLS diuji di PostgreSQL 16 asli), penerbitan Vercel asli, HP Android/iPhone sungguhan, Safari, Firefox.

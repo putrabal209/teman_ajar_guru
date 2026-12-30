@@ -30,7 +30,7 @@ TA.aset = (() => {
   const simpan = async (blob, nama) => { const id = uid(); await TA.db.simpan('aset', { id, nama, mime: blob.type, blob }); urls.set(id, URL.createObjectURL(blob)); return id; };
   /* Aset yang tidak lagi dirujuk data mana pun dibuang agar penyimpanan hemat. */
   const rapikan = async () => {
-    const rujuk = JSON.stringify([TA.s.set, TA.s.menu, TA.s.app, TA.s.tautan]);
+    const rujuk = JSON.stringify([TA.s.set, TA.s.menu, TA.s.app, TA.s.hilang, TA.s.tautan]);
     const buang = [...urls.keys()].filter(k => !rujuk.includes(`"${k}"`));
     if (buang.length) { await TA.db.hapus('aset', buang); buang.forEach(k => { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }); }
   };

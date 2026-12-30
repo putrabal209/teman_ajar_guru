@@ -4,7 +4,7 @@ from pathlib import Path
 A=Path(__file__).resolve().parent.parent; W=A/'web'; N=A/'npm/node_modules'; C=A/'npm/cdn/node_modules'
 OUT=A/'hasil'; OUT.mkdir(exist_ok=True)
 if N.exists():
-    for s,d in [(N/'jszip/dist/jszip.min.js','jszip'),(N/'jspdf/dist/jspdf.umd.min.js','jspdf'),(N/'jspdf-autotable/dist/jspdf.plugin.autotable.min.js','autotable'),(N/'docx/dist/index.iife.js','docx'),(N/'exceljs/dist/exceljs.min.js','exceljs'),(N/'dompurify/dist/purify.min.js','purify'),(C/'pdfmake/build/pdfmake.min.js','cdn/pdfmake'),(C/'pdfmake/build/vfs_fonts.js','cdn/vfs_fonts'),(C/'docx8/build/index.umd.js','cdn/docx8'),(C/'xlsx/dist/xlsx.full.min.js','cdn/xlsx')]:
+    for s,d in [(N/'jszip/dist/jszip.min.js','jszip'),(N/'jspdf/dist/jspdf.umd.min.js','jspdf'),(N/'jspdf-autotable/dist/jspdf.plugin.autotable.min.js','autotable'),(N/'docx/dist/index.iife.js','docx'),(N/'exceljs/dist/exceljs.min.js','exceljs'),(N/'dompurify/dist/purify.min.js','purify'),(N/'@supabase/supabase-js/dist/umd/supabase.js','supabase'),(C/'pdfmake/build/pdfmake.min.js','cdn/pdfmake'),(C/'pdfmake/build/vfs_fonts.js','cdn/vfs_fonts'),(C/'docx8/build/index.umd.js','cdn/docx8'),(C/'xlsx/dist/xlsx.full.min.js','cdn/xlsx')]:
         t=s.read_text('utf-8'); (W/f'vendor/{d}.js').write_text(re.sub(r'\n?//# sourceMappingURL=.*','',t),'utf-8')
     for w in (400,600,700): shutil.copy(N/f'@fontsource/cabin/files/cabin-latin-{w}-normal.woff2',W/f'font/cabin-{w}.woff2')
 versi=re.search(r"VERSI: '([^']+)'",(W/'js/inti.js').read_text()).group(1)
@@ -19,7 +19,7 @@ if not (W/'ikon/ikon-512.png').exists() or '--ikon' in sys.argv:
             g=b.new_page(viewport={'width':s,'height':s}); k=.78 if 'mask' in n else 1
             g.set_content(f'<style>body{{margin:0;background:{"linear-gradient(#4aa5a8,#1f5f6b)" if k<1 else "transparent"};height:100vh;display:grid;place-items:center}}svg{{width:{k*100}%;display:block;border-radius:{r}}}</style>'+svg); g.screenshot(path=str(W/f'ikon/{n}.png'),omit_background=True)
         b.close()
-inti=['./','index.html','manifest.webmanifest','css/app.css']+[str(p.relative_to(W)) for d in ('js','font','ikon','gambar') for p in sorted((W/d).glob('*'))]+[f'vendor/{n}.js' for n in ('purify','jszip','jspdf','autotable','docx','exceljs')]
+inti=['./','index.html','manifest.webmanifest','css/app.css']+[str(p.relative_to(W)) for d in ('js','font','ikon','gambar') for p in sorted((W/d).glob('*'))]+[f'vendor/{n}.js' for n in ('purify','jszip','jspdf','autotable','docx','exceljs','supabase')]
 cdn={'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js':'vendor/cdn/pdfmake.js','https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js':'vendor/cdn/vfs_fonts.js','https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js':'vendor/cdn/docx8.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js':'vendor/cdn/xlsx.js'}
 (W/'sw.js').write_text((A/'alat/sw.tpl.js').read_text().replace('@VERSI@',versi).replace('@INTI@',json.dumps(inti)).replace('@CDN@',json.dumps(cdn,indent=1)))
 # satu berkas

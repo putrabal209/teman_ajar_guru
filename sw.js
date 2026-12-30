@@ -2,8 +2,8 @@
    1) berkas inti disimpan agar aplikasi berjalan offline
    2) lokal/<id>/... melayani aplikasi terpasang dari IndexedDB
    3) pustaka CDN yang dipakai aplikasi lama dialihkan ke salinan lokal */
-const VERSI = '1.4.0', CACHE = 'temanajar-' + VERSI, LUAR = 'temanajar-luar';
-const INTI = ["./", "index.html", "manifest.webmanifest", "css/app.css", "js/akun.js", "js/aplikasi.js", "js/app.js", "js/aset.js", "js/beranda.js", "js/cadangan.js", "js/catatan.js", "js/data.js", "js/db.js", "js/ekspor.js", "js/ikon.js", "js/ilustrasi.js", "js/inti.js", "js/pengaturan.js", "js/pusat.js", "font/cabin-400.woff2", "font/cabin-600.woff2", "font/cabin-700.woff2", "ikon/ikon-192.png", "ikon/ikon-512.png", "ikon/ikon-maskable.png", "gambar/bola.webp", "gambar/pemain.webp", "gambar/spirit-pjok.webp", "vendor/purify.js", "vendor/jszip.js", "vendor/jspdf.js", "vendor/autotable.js", "vendor/docx.js", "vendor/exceljs.js"];
+const VERSI = '1.5.0', CACHE = 'temanajar-' + VERSI, LUAR = 'temanajar-luar';
+const INTI = ["./", "index.html", "manifest.webmanifest", "css/app.css", "js/akun.js", "js/aplikasi.js", "js/app.js", "js/aset.js", "js/awan.js", "js/beranda.js", "js/cadangan.js", "js/catatan.js", "js/data.js", "js/db.js", "js/ekspor.js", "js/ikon.js", "js/ilustrasi.js", "js/inti.js", "js/pengaturan.js", "js/pusat.js", "font/cabin-400.woff2", "font/cabin-600.woff2", "font/cabin-700.woff2", "ikon/ikon-192.png", "ikon/ikon-512.png", "ikon/ikon-maskable.png", "gambar/bola.webp", "gambar/pemain.webp", "gambar/spirit-pjok.webp", "vendor/purify.js", "vendor/jszip.js", "vendor/jspdf.js", "vendor/autotable.js", "vendor/docx.js", "vendor/exceljs.js", "vendor/supabase.js"];
 const CDN = {
  "https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js": "vendor/cdn/pdfmake.js",
  "https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js": "vendor/cdn/vfs_fonts.js",
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
   if (r.url.startsWith(AKAR)) {
     const p = r.url.slice(AKAR.length).split(/[?#]/)[0];
     if (p.startsWith('lokal/')) return e.respondWith(lokal(u));
-    if (p === 'versi.json' || p === 'pusat.json') return; /* selalu dari jaringan */
+    if (p === 'versi.json' || p === 'pusat.json' || p === 'konfig.json') return; /* selalu dari jaringan */
     if (r.mode === 'navigate' && !/\.\w+$/.test(p)) return e.respondWith(caches.match('index.html', { cacheName: CACHE }).then(x => x || fetch(r)));
     return e.respondWith(caches.match(r, { cacheName: CACHE, ignoreSearch: true }).then(x => x || fetch(r)));
   }

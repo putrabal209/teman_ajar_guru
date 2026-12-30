@@ -27,6 +27,8 @@ Untuk memperbarui situs seret berkas, buka situs yang sama lalu menu **Deploys**
 3. Setiap perubahan di GitHub diterbitkan otomatis ke alamat yang sama, sehingga data pengguna tetap ada.
 
 ## Pusat Aplikasi dan katalog bersama
+**Bila memakai Supabase, lewati bagian ini** dan ikuti `PANDUAN-SUPABASE.md`. Cara `pusat.json` di bawah hanya untuk portal tanpa Supabase.
+
 Aplikasi yang ditambahkan di menu **Pusat Aplikasi** awalnya hanya ada di perangkat itu. Agar muncul di semua perangkat:
 1. Di **Pusat Aplikasi**, tekan **Terbitkan katalog**, pilih aplikasinya, lalu **Unduh pusat.json**.
 2. Di GitHub, buka repositori, **Add file > Upload files**, unggah `pusat.json` di sebelah `index.html`, lalu **Commit changes**.

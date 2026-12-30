@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':1280,'height':900}); g=c.new_page(); g.on('console',lambda m:print('K',m.text[:300])); g.on('pageerror',lambda e:print('E',e)); g.on('framenavigated',lambda f:print('NAV',f.url)); U='http://localhost:8124/'
     g.goto(U+'#/catatan'); g.click('#ic'); g.wait_for_selector('.cat'); g.reload(); g.wait_for_selector('.cat')
     def ub(f,a,z): t=open(f'{D}/{f}').read(); assert a in t,f; open(f'{D}/{f}','w').write(t.replace(a,z))
-    ub('js/inti.js',"VERSI: '1.4.0'","VERSI: '1.6.0'"); ub('sw.js',"VERSI = '1.4.0'","VERSI = '1.6.0'"); ub('versi.json','{"versi":"1.4.0"','{"versi":"1.6.0"'); ub('js/db.js',"  }\n];","  },\n  (db, t) => t.objectStore('catatan').createIndex('tanggal', 'tanggal')\n];")
+    ub('js/inti.js',"VERSI: '1.5.0'","VERSI: '1.6.0'"); ub('sw.js',"VERSI = '1.5.0'","VERSI = '1.6.0'"); ub('versi.json','{"versi":"1.5.0"','{"versi":"1.6.0"'); ub('js/db.js',"  }\n];","  },\n  (db, t) => t.objectStore('catatan').createIndex('tanggal', 'tanggal')\n];")
     g.goto(U+'#/pengaturan/versi'); g.click('#vc'); g.wait_for_function('TA.pembaruan.siap',timeout=15000); print('versi lama tetap dipakai sampai disetujui:',g.evaluate('TA.VERSI')); g.goto(U+'#/beranda'); g.goto(U+'#/pengaturan/versi'); g.click('#vp'); g.wait_for_function("window.TA?.VERSI=='1.6.0'&&TA.s.cat",timeout=15000)
     print('versi',g.evaluate('TA.VERSI'),'catatan utuh',g.evaluate('TA.s.cat.length'),'versi basis data',g.evaluate("indexedDB.databases().then(d=>d.find(x=>x.name=='teman-ajarku').version)"))
     # kontras teks utama tiap tema pada panel

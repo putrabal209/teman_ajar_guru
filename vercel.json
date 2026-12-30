@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": null,
+  "buildCommand": "node bangun-vercel.mjs",
   "installCommand": null,
-  "outputDirectory": ".",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/(.*)",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/(versi|pusat).json",
+      "source": "/(versi|pusat|konfig).json",
       "headers": [
         {
           "key": "Cache-Control",

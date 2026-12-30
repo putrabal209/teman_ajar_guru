@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
   if (r.url.startsWith(AKAR)) {
     const p = r.url.slice(AKAR.length).split(/[?#]/)[0];
     if (p.startsWith('lokal/')) return e.respondWith(lokal(u));
-    if (p === 'versi.json' || p === 'pusat.json') return; /* selalu dari jaringan */
+    if (p === 'versi.json' || p === 'pusat.json' || p === 'konfig.json') return; /* selalu dari jaringan */
     if (r.mode === 'navigate' && !/\.\w+$/.test(p)) return e.respondWith(caches.match('index.html', { cacheName: CACHE }).then(x => x || fetch(r)));
     return e.respondWith(caches.match(r, { cacheName: CACHE, ignoreSearch: true }).then(x => x || fetch(r)));
   }

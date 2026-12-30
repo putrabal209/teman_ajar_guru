@@ -1,4 +1,4 @@
-jsPDF 4.2.1, jsPDF-AutoTable 5.0.9, docx 9.21.0 dan 8.5.0, ExcelJS 4.4.0, JSZip 3.10.2, pdfmake 0.2.10: MIT
+jsPDF 4.2.1, jsPDF-AutoTable 5.0.9, docx 9.21.0 dan 8.5.0, ExcelJS 4.4.0, JSZip 3.10.2, pdfmake 0.2.10, supabase-js 2.121.0: MIT
 DOMPurify 3.5.2: Apache-2.0 / MPL-2.0
 SheetJS Community 0.18.5: Apache-2.0
 Lucide 1.96.0: ISC

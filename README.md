@@ -1,4 +1,4 @@
-# Teman Ajar-Ku 1.4.0
+# Teman Ajar-Ku 1.5.0
 
 Portal yang menyatukan aplikasi guru dalam satu tempat, untuk laptop, tablet, dan HP, online maupun offline.
 
@@ -10,17 +10,20 @@ Dibuat dan dikembangkan oleh Suriani, S.Pd. & M. Nasrullah, S.Pd.
 |---|---|
 | `index.html`, `css/`, `js/`, `vendor/`, `font/`, `ikon/`, `sw.js`, `manifest.webmanifest`, `versi.json` | Aplikasi yang dijalankan |
 | `gambar/` | Logo Spirit PJOK dan gambar bola |
+| `konfig.json` | Alamat dan kunci publik Supabase; di Vercel diisi otomatis dari Environment Variables |
+| `bangun-vercel.mjs` | Dijalankan Vercel saat menerbitkan |
+| `supabase/` | SQL: database dan RLS, administrator pertama, pemeriksaan keamanan |
 | `vercel.json` | Aturan tambahan untuk Vercel (diabaikan hosting lain) |
 | `_headers` | Aturan tambahan untuk Netlify (diabaikan GitHub Pages) |
 | `.nojekyll` | Agar GitHub Pages menyajikan berkas apa adanya (berkas tersembunyi) |
 | `deployment/` | Panduan unggah dan laporan audit |
-| `source-backup/` | Skrip pembangun, skrip uji, dokumentasi teknis, dan versi 1.3.0 |
+| `source-backup/` | Skrip pembangun, skrip uji, dokumentasi teknis, dan versi 1.4.0 |
 
-Langkah unggah, pembaruan, serta cadangan data ada di `deployment/DEPLOYMENT-GUIDE.md`.
+**Mulai dari `deployment/PANDUAN-SUPABASE.md`.** Penerbitan ke GitHub Pages dan Netlify ada di `deployment/DEPLOYMENT-GUIDE.md`.
 
 ## Kebutuhan server
 
-Tidak ada. Aplikasi berjalan di hosting statis. Data disimpan di peramban tiap perangkat, tanpa sinkronisasi. Login hanya mengunci layar. Sinkronisasi antarperangkat atau login sungguhan memerlukan backend (misalnya Supabase atau Firebase), yang belum ada di aplikasi ini.
+Tanpa Supabase, aplikasi berjalan lokal di tiap perangkat. Dengan Supabase, katalog aplikasi dan berkasnya sama di semua perangkat. Catatan, favorit, pengaturan, dan isian aplikasi tetap di perangkat masing-masing.
 
 ## Membangun ulang (hanya untuk pengembang)
 

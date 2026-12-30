@@ -1,5 +1,5 @@
 /* inti.js — fungsi bantu umum yang dipakai semua modul */
-const TA = window.TA = { VERSI: '1.4.0', hal: {}, s: {} };
+const TA = window.TA = { VERSI: '1.5.0', hal: {}, s: {} };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* Semua teks milik pengguna wajib lewat esc() sebelum masuk ke HTML. */

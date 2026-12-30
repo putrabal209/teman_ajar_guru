@@ -37,7 +37,7 @@ TA.muatSemua = async () => {
   TA.s.set = { ...salin(TA.SET0), ...u, kredit: { ...TA.SET0.kredit, ...u?.kredit }, logoAtur: { ...TA.SET0.logoAtur, ...u?.logoAtur } };
   delete TA.s.set.kredit.pembuat; // nama pembuat permanen (TA.PEMBUAT); nilai lama atau dari cadangan diabaikan
   if (!u) { await TA.db.tulis(['pengaturan', 'menu'], s => { s('pengaturan').put(TA.s.set); TA.menuBawaan().forEach(m => s('menu').put(m)); }); TA.s.menu = TA.menuBawaan(); } else TA.s.menu = menu;
-  TA.urut(TA.s.menu); TA.s.app = TA.urut(app); TA.s.tautan = TA.urut(tautan); TA.s.pengguna = pengguna;
+  TA.urut(TA.s.menu); TA.s.app = TA.urut(app.filter(a => !a.hilang)); TA.s.hilang = app.filter(a => a.hilang); /* hilang = sudah tidak ada di katalog online */ TA.s.tautan = TA.urut(tautan); TA.s.pengguna = pengguna;
   await TA.aset.muat(); await TA.pusat.siapkanMenu();
 };
 /* Data milik pengguna yang sedang aktif */
@@ -58,7 +58,7 @@ TA.alihFavorit = async id => {
   ada ? TA.s.fav.delete(id) : TA.s.fav.add(id); return !ada;
 };
 TA.appAktif = () => TA.s.app.filter(a => a.aktif !== false);
-TA.kategoriAda = () => [...new Set([...TA.s.app.map(a => a.kategori), ...TA.KATEGORI].filter(Boolean))];
+TA.kategoriAda = () => [...new Set([...TA.awan.aktif() ? TA.awan.st.kategori.map(k => k.name) : [], ...TA.s.app.map(a => a.kategori), ...TA.KATEGORI].filter(Boolean))];
 
 /* ---------- Tema ---------- */
 TA.terangkah = h => { const c = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
